@@ -25,8 +25,7 @@
 
     let currentChannel = null;
     let lastHref = window.location.href;
-    let staleChannel = null;
-    let staleClearTimer = null;
+    let isNavigating = false;
     let isUserInteracting = false;
     let activeInteraction = null;
     let selectedBox = null;
@@ -34,7 +33,7 @@
     let activeModalClose = null;
     let isWindowsLocked = localStorage.getItem(LOCK_STORAGE_KEY) === 'true';
     let isCoverOverlaysEnabled = localStorage.getItem(COVER_OVERLAYS_STORAGE_KEY) === 'true';
-	let isLoadingChannel = false;
+    let isLoadingChannel = false;
 
     function getOverlayRoot() {
         return document.fullscreenElement || document.mozFullScreenElement || document.webkitFullscreenElement || document.body;
@@ -62,9 +61,7 @@
     }
 
     function getChannelName() {
-        if (!isSupportedWatchPage()) return null;
-
-        let resolved = null;
+        if (!isSupportedWatchPage() || isNavigating) return null;
 
         const ownerSelectors = [
             'ytd-watch-metadata ytd-video-owner-renderer ytd-channel-name a[href]',
@@ -78,47 +75,29 @@
             for (const link of links) {
                 if (link.closest('[hidden]')) continue;
                 const candidate = normalizeChannelHref(link.getAttribute('href'));
-                if (candidate) {
-                    resolved = candidate;
-                    break;
-                }
+                if (candidate) return candidate;
             }
-            if (resolved) break;
         }
 
-        if (!resolved) {
-            const ldScripts = document.querySelectorAll('script[type="application/ld+json"]');
-            for (const s of ldScripts) {
-                try {
-                    const data = JSON.parse(s.textContent);
-                    const items = Array.isArray(data) ? data : [data];
-                    for (const item of items) {
-                        const authorUrl = (item.author && item.author.url) || '';
-                        const m = authorUrl.match(/youtube\.com(\/[@a-zA-Z0-9_.-]+|\/channel\/[a-zA-Z0-9_-]+)/i);
-                        if (m && m[1]) {
-                            resolved = normalizeChannelHref(m[1]);
-                            break;
-                        }
+        const ldScripts = document.querySelectorAll('script[type="application/ld+json"]');
+        for (const s of ldScripts) {
+            try {
+                const data = JSON.parse(s.textContent);
+                const items = Array.isArray(data) ? data : [data];
+                for (const item of items) {
+                    const authorUrl = (item.author && item.author.url) || '';
+                    const m = authorUrl.match(/youtube\.com(\/[@a-zA-Z0-9_.-]+|\/channel\/[a-zA-Z0-9_-]+)/i);
+                    if (m && m[1]) {
+                        const candidate = normalizeChannelHref(m[1]);
+                        if (candidate) return candidate;
                     }
-                } catch (_) {}
-                if (resolved) break;
-            }
+                }
+            } catch (_) {}
         }
 
-        if (resolved && staleChannel) {
-            if (resolved === staleChannel) {
-                return null;
-            }
-            // DOM has updated to the new channel; clear the stale guard immediately
-            staleChannel = null;
-            if (staleClearTimer) {
-                clearTimeout(staleClearTimer);
-                staleClearTimer = null;
-            }
-        }
-
-        return resolved;
+        return null;
     }
+
 
     function getActivePlayerAndVideo() {
         const moviePlayer = document.querySelector('#movie_player.html5-video-player') || document.querySelector('.html5-video-player');
@@ -1882,27 +1861,9 @@
         const newHref = window.location.href;
         if (newHref === lastHref) return;
 
-        const prevChannel = currentChannel;
         lastHref = newHref;
         currentChannel = null;
-
         clearActiveDomBoxesOnly();
-
-        if (staleClearTimer) {
-            clearTimeout(staleClearTimer);
-            staleClearTimer = null;
-        }
-
-        if (isSupportedWatchPage() && prevChannel) {
-            staleChannel = prevChannel;
-            staleClearTimer = setTimeout(() => {
-                staleChannel = null;
-                staleClearTimer = null;
-                scheduleSync();
-            }, 1200);
-        } else {
-            staleChannel = null;
-        }
     }
 
     function runTransitionSyncBurst() {
@@ -2009,16 +1970,22 @@
     }
 
     window.addEventListener('yt-navigate-start', () => {
+        isNavigating = true;
+        currentChannel = null;
         clearActiveDomBoxesOnly();
     });
 
     window.addEventListener('yt-navigate-finish', () => {
+        isNavigating = false;
         scheduleSync();
         runTransitionSyncBurst();
     });
 
     window.addEventListener('yt-set-theater-mode-enabled', runTransitionSyncBurst);
-    window.addEventListener('popstate', scheduleSync);
+    window.addEventListener('popstate', () => {
+        isNavigating = false;
+        scheduleSync();
+    });
     window.addEventListener('resize', runTransitionSyncBurst);
 
     const domObserver = new MutationObserver((mutations) => {
