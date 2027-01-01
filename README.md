@@ -4,7 +4,7 @@
 
 A browser userscript that lets you place solid black (`#000000`) overlays on YouTube videos/livestreams to tune out visual noise and hide distracting screen elements.
 
-<img width="190" height="300" src="https://github.com/user-attachments/assets/baaab88d-dd38-474b-9198-d98161cfabe4" />
+<img width="197" height="300" alt="menu" src="https://github.com/user-attachments/assets/d3b63f7c-4ab3-416e-bf78-19cc7ee72cc4" />
 
 ## Key Highlights
 
