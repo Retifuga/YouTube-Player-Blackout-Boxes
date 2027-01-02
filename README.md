@@ -1,4 +1,4 @@
-<img width="640" height="360" alt="Untitled Projectasdadad" src="https://github.com/user-attachments/assets/ccc19605-8b98-4e10-a89b-e7c2a7814568" />
+<img width="640" height="360" src="https://github.com/user-attachments/assets/ccc19605-8b98-4e10-a89b-e7c2a7814568" />
 
 # YouTube Blackout Boxes
 
