@@ -34,6 +34,18 @@ A browser userscript that lets you place solid black (`#000000`) overlays on You
 2. Open the `.user.js` file in this repository and click **Raw** (or copy the script contents into a new userscript in your extension dashboard).
 3. Reload any open `youtube.com` video or live tab (`/shorts/` and `/embed/` routes are excluded).
 
+## Also Available For
+
+- [YouTube Player Blackout Boxes](https://github.com/Retifuga/YouTube-Player-Blackout-Boxes)
+- [Twitch Player Blackout Boxes](https://github.com/Retifuga/Twitch-Player-Blackout-Boxes)
+- [Kick Player Blackout Boxes](https://github.com/Retifuga/Kick-Player-Blackout-Boxes)
+- [Rumble Player Blackout Boxes](https://github.com/Retifuga/Rumble-Player-Blackout-Boxes)
+- [Niconico Player Blackout Boxes](https://github.com/Retifuga/Niconico-Player-Blackout-Boxes)
+- [TwitCasting Player Blackout Boxes](https://github.com/Retifuga/TwitCasting-Player-Blackout-Boxes)
+- [SOOP Player Blackout Boxes](https://github.com/Retifuga/SOOP-Player-Blackout-Boxes)
+- [CHZZK Player Blackout Boxes](https://github.com/Retifuga/CHZZK-Player-Blackout-Boxes)
+- [Bilibili Player Blackout Boxes](https://github.com/Retifuga/Bilibili-Player-Blackout-Boxes)
+
 ## Credits
 
 Created by Retifuga with assistance from Google Gemini
